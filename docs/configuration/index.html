@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.12.0</b></p>
+      <p class="version">Version <b>v0.13.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/" aria-current="page">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -668,7 +668,7 @@ an absent section manages nothing.</p>
 <span class="w">  </span><span class="s2">&quot;siteAdmins&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;admin@example.com&quot;</span><span class="p">],</span>
 <span class="w">  </span><span class="s2">&quot;connections&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[{</span>
 <span class="w">    </span><span class="s2">&quot;key&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gitlab-main&quot;</span><span class="p">,</span><span class="w">            </span><span class="c1">// stable id: renaming it recreates the connection</span>
-<span class="w">    </span><span class="s2">&quot;kind&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gitlab&quot;</span><span class="p">,</span><span class="w">                </span><span class="c1">// gitlab | github | gitea</span>
+<span class="w">    </span><span class="s2">&quot;kind&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gitlab&quot;</span><span class="p">,</span><span class="w">                </span><span class="c1">// gitlab | github | gitea | forgejo</span>
 <span class="w">    </span><span class="s2">&quot;displayName&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;GitLab&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="s2">&quot;config&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;url&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;https://gitlab.example.com&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;token&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;${env:GITLAB_TOKEN}&quot;</span><span class="p">,</span>
 <span class="w">                </span><span class="s2">&quot;projectQuery&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;groups/acme/projects&quot;</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
@@ -759,7 +759,7 @@ that marks an address verified counts: an identity provider that vouches for it 
 SCIM provisioning, the email header of <code>http-header</code> sign-in, and a user confirming it by email.
 Only declare addresses whose verification you trust there.</p>
 <p>A declared admin needs a way to get a verified email without an existing admin: a GitLab,
-GitHub, Gitea or OpenID Connect provider, <code>http-header</code> with <code>emailHeader</code>, SCIM
+GitHub, Gitea, Forgejo or OpenID Connect provider, <code>http-header</code> with <code>emailHeader</code>, SCIM
 (<code>scim.authToken</code>), or open password sign-up (<code>allowSignup</code> on the built-in provider) with
 <code>email.smtp</code>, so the admin signs up and confirms the address by email. With none of these, no
 admin could ever sign in, so the file is refused with an error on <code>siteAdmins</code>; <code>sourcegull config check</code> reports it when given the site config too.</p>

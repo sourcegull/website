@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.12.0</b></p>
+      <p class="version">Version <b>v0.13.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -165,7 +165,7 @@ of the extra files above. To add repo nodes, copy the <code>repo-0</code> servic
 <code>oci://ghcr.io/sourcegull/charts/sourcegull</code> (Helm 3.8 or later), deploys <code>web</code>, the repo
 nodes as a StatefulSet, <code>worker</code>, the blob store, optional executors (Kubernetes runtime: one
 Job per auto-indexing job, one per bulk change step), a migration hook and optional monitoring
-objects. It runs <code>ghcr.io/sourcegull/sourcegull</code> at the chart's <code>appVersion</code> (<code>0.12.0</code>); set
+objects. It runs <code>ghcr.io/sourcegull/sourcegull</code> at the chart's <code>appVersion</code> (<code>0.13.0</code>); set
 <code>image.registry</code> and <code>image.repository</code> for a mirror or an <a href="#building-from-source">image of your own</a>.
 With no other values the chart runs the bundled database and generates the encryption keys,
 which is enough to evaluate Sourcegull. The size presets come with the chart:</p>
@@ -537,6 +537,20 @@ repositories are readable only by the users who can read them on Gitea; see
 <a href="/docs/permissions/#repository-permissions">repository permissions</a>. Pull requests for bulk changes,
 SCIP uploads from CI and team sync are GitLab-only for now; for sign-in with Gitea accounts,
 see <a href="/docs/permissions/#gitea-oauth">permissions</a>.</p>
+<h2 id="connecting-forgejo"><a class="anchor" href="#connecting-forgejo" aria-hidden="true">#</a>Connecting Forgejo</h2>
+<p>Choose <strong>Forgejo</strong> under <strong>Site admin → Code host connections → Add connection</strong>.
+Enter the instance URL, including any path prefix, and a personal access token with
+<code>read:user</code>, <code>read:organization</code> and <code>read:repository</code>. Select the organizations or
+repositories to mirror and use <strong>Test connection</strong> before saving.</p>
+<p><img src="/docs/assets/forgejo-connection.png" alt="Add Forgejo connection form" /></p>
+<p>Forgejo accepts the <a href="#connecting-gitea">same connection settings as Gitea</a>. For a declared
+connection set <code>kind</code> to <code>forgejo</code>. On Codeberg, select repositories, organizations,
+<code>affiliated</code> or a search keyword. For immediate updates, configure a <strong>Forgejo</strong> webhook
+with the connection's webhook URL and secret and choose the JSON payload format.</p>
+<p>By default, every Sourcegull user can read the mirrored repositories, including private ones.
+To enforce Forgejo permissions, configure <code>authorization.identityProvider.type</code> as <code>oauth</code>
+or <code>username</code>. The latter requires a Forgejo administrator's token with permission to act
+as the matched user. See <a href="/docs/permissions/#forgejo-oauth">Forgejo sign-in</a>.</p>
 <h2 id="token-expiry-alerts"><a class="anchor" href="#token-expiry-alerts" aria-hidden="true">#</a>Token expiry alerts</h2>
 <p>A worker reads when each connection's token expires: daily, and right after its configuration
 changes, with one request (GitLab <code>GET /personal_access_tokens/self</code>; GitHub's
@@ -561,7 +575,7 @@ them off in the site configuration:</p>
       <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/"><span>Previous</span><b>Overview</b></a><a class="next" href="/docs/configuration/"><span>Next</span><b>Configuration</b></a></nav>
     </main>
     <aside class="toc">
-      <p>On this page</p><ul><li class="l2"><a href="#release-artifacts">Release artifacts</a></li><li class="l3"><a href="#building-from-source">Building from source</a></li><li class="l2"><a href="#docker-compose">Docker Compose</a></li><li class="l3"><a href="#production-layout">Production layout</a></li><li class="l2"><a href="#kubernetes-helm">Kubernetes (Helm)</a></li><li class="l2"><a href="#s3-blob-storage">S3 blob storage</a></li><li class="l2"><a href="#first-sign-in">First sign-in</a></li><li class="l2"><a href="#connecting-gitlab">Connecting GitLab</a></li><li class="l3"><a href="#github-app-authentication">GitHub App authentication</a></li><li class="l3"><a href="#oauth-token">OAuth token</a></li><li class="l3"><a href="#registering-webhooks-automatically">Registering webhooks automatically</a></li><li class="l2"><a href="#connecting-github">Connecting GitHub</a></li><li class="l2"><a href="#connecting-gitea">Connecting Gitea</a></li><li class="l2"><a href="#token-expiry-alerts">Token expiry alerts</a></li></ul>
+      <p>On this page</p><ul><li class="l2"><a href="#release-artifacts">Release artifacts</a></li><li class="l3"><a href="#building-from-source">Building from source</a></li><li class="l2"><a href="#docker-compose">Docker Compose</a></li><li class="l3"><a href="#production-layout">Production layout</a></li><li class="l2"><a href="#kubernetes-helm">Kubernetes (Helm)</a></li><li class="l2"><a href="#s3-blob-storage">S3 blob storage</a></li><li class="l2"><a href="#first-sign-in">First sign-in</a></li><li class="l2"><a href="#connecting-gitlab">Connecting GitLab</a></li><li class="l3"><a href="#github-app-authentication">GitHub App authentication</a></li><li class="l3"><a href="#oauth-token">OAuth token</a></li><li class="l3"><a href="#registering-webhooks-automatically">Registering webhooks automatically</a></li><li class="l2"><a href="#connecting-github">Connecting GitHub</a></li><li class="l2"><a href="#connecting-gitea">Connecting Gitea</a></li><li class="l2"><a href="#connecting-forgejo">Connecting Forgejo</a></li><li class="l2"><a href="#token-expiry-alerts">Token expiry alerts</a></li></ul>
     </aside>
   </div>
   <script src="/assets/docs.js" defer></script>

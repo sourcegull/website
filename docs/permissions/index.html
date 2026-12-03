@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.12.0</b></p>
+      <p class="version">Version <b>v0.13.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/" aria-current="page">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -240,6 +240,13 @@ connection for the same <code>url</code> has an <a href="#repository-permissions
 also requests <code>read:repository</code>, so the permissions sync can read the user's repositories with
 their token; users who signed in before it was added sign in again to grant it. Gitea access
 tokens expire (an hour by default); the permissions sync refreshes them with this provider.</p>
+<h3 id="forgejo-oauth"><a class="anchor" href="#forgejo-oauth" aria-hidden="true">#</a>Forgejo OAuth</h3>
+<p>Register a confidential OAuth2 application in Forgejo under <strong>Settings → Applications</strong>
+with the redirect URI <code>&lt;externalURL&gt;/.auth/forgejo/callback</code>. In <strong>Site admin →
+Authentication &amp; sign-in</strong>, add a <strong>Forgejo</strong> provider using that instance URL, client ID
+and secret. For JSON configuration use the <a href="#gitea-oauth">Gitea OAuth example</a> with
+<code>type</code> set to <code>forgejo</code>, the Forgejo instance URL and your preferred display name.
+Repository permission sync uses the user's linked Forgejo account for the same instance.</p>
 <h3 id="openid-connect"><a class="anchor" href="#openid-connect" aria-hidden="true">#</a>OpenID Connect</h3>
 <div class="codeblock"><div class="codebar"><span>jsonc</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="p">{</span>
 <span class="w">  </span><span class="s2">&quot;type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;openidconnect&quot;</span><span class="p">,</span>
@@ -320,27 +327,27 @@ queuing another for the same user or repository. The site settings
 signs in for the first time sees only the repositories everyone can read, so Sourcegull shows a
 banner on every page while it runs (&quot;Syncing your repository permissions from your code host&quot;),
 then offers to reload the page.</p>
-<p><strong>Gitea</strong> connections take the same <code>authorization</code> block. Private and internal repositories
+<p><strong>Gitea and Forgejo</strong> connections take the same <code>authorization</code> block. Private and internal repositories
 (internal: marked internal, or owned by a limited organization or user) become readable only by
-the Sourcegull users who can read their code on Gitea:</p>
+the Sourcegull users who can read their code on the instance:</p>
 <div class="table"><table>
 <thead>
 <tr>
 <th><code>identityProvider.type</code></th>
-<th>How Sourcegull users are matched to Gitea users</th>
+<th>How Sourcegull users are matched to code host users</th>
 <th>Token</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>oauth</code></td>
-<td>users who signed in with the <a href="#gitea-oauth">Gitea OAuth provider</a> for the same Gitea URL</td>
+<td>users who signed in with the <a href="#gitea-oauth">Gitea</a> or <a href="#forgejo-oauth">Forgejo</a> OAuth provider for the same instance URL</td>
 <td>each user's own OAuth token (scope <code>read:repository</code>)</td>
 </tr>
 <tr>
 <td><code>username</code></td>
-<td>same username on Gitea and Sourcegull (deactivated Gitea users match no one)</td>
-<td>the connection token belongs to a Gitea site administrator, which acts as each user with <code>Sudo</code></td>
+<td>same username on the code host and Sourcegull (deactivated users match no one)</td>
+<td>the connection token belongs to a site administrator, which acts as each user with <code>Sudo</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -378,8 +385,8 @@ needing sign-in.</li>
 <code>team_add</code> and <code>repository</code> (made private or public, transferred) events sync that
 repository. Subscribe the organization webhook to those events.</li>
 </ul>
-<p><strong>Signing in again</strong>: when a user's GitHub or Gitea token lacks the scope their sync needs, or
-a code host rejected their token (GitLab, GitHub or Gitea), Sourcegull shows them a banner on every
+<p><strong>Signing in again</strong>: when a user's GitHub, Gitea or Forgejo token lacks the scope their sync needs, or
+a code host rejected their token (GitLab, GitHub, Gitea or Forgejo), Sourcegull shows them a banner on every
 page: &quot;Sign in again with GitHub to see your private repositories&quot;, linking to that code host's
 sign-in provider. It goes away once they sign in again. The sync jobs under Site admin →
 Repository permissions show each code host's error with its name. They list 50 at a time,
@@ -489,7 +496,7 @@ changes, site configuration changes and other admin actions) are recorded accord
       <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/configuration/"><span>Previous</span><b>Configuration</b></a><a class="next" href="/docs/search/"><span>Next</span><b>Search</b></a></nav>
     </main>
     <aside class="toc">
-      <p>On this page</p><ul><li class="l2"><a href="#sign-in-providers">Sign-in providers</a></li><li class="l3"><a href="#built-in-accounts">Built-in accounts</a></li><li class="l3"><a href="#gitlab-oauth">GitLab OAuth</a></li><li class="l3"><a href="#github-oauth">GitHub OAuth</a></li><li class="l3"><a href="#gitea-oauth">Gitea OAuth</a></li><li class="l3"><a href="#openid-connect">OpenID Connect</a></li><li class="l3"><a href="#http-header-authenticating-proxy">HTTP header (authenticating proxy)</a></li><li class="l3"><a href="#other-access-controls">Other access controls</a></li><li class="l2"><a href="#repository-permissions">Repository permissions</a></li><li class="l3"><a href="#github-repository-permissions">GitHub repository permissions</a></li><li class="l2"><a href="#roles-rbac">Roles (RBAC)</a></li><li class="l2"><a href="#organizations-and-teams">Organizations and teams</a></li><li class="l2"><a href="#access-tokens">Access tokens</a></li><li class="l2"><a href="#creating-users">Creating users</a></li><li class="l2"><a href="#access-requests">Access requests</a></li><li class="l2"><a href="#accounts">Accounts</a></li><li class="l2"><a href="#scim-provisioning">SCIM provisioning</a></li><li class="l2"><a href="#audit-events">Audit events</a></li></ul>
+      <p>On this page</p><ul><li class="l2"><a href="#sign-in-providers">Sign-in providers</a></li><li class="l3"><a href="#built-in-accounts">Built-in accounts</a></li><li class="l3"><a href="#gitlab-oauth">GitLab OAuth</a></li><li class="l3"><a href="#github-oauth">GitHub OAuth</a></li><li class="l3"><a href="#gitea-oauth">Gitea OAuth</a></li><li class="l3"><a href="#forgejo-oauth">Forgejo OAuth</a></li><li class="l3"><a href="#openid-connect">OpenID Connect</a></li><li class="l3"><a href="#http-header-authenticating-proxy">HTTP header (authenticating proxy)</a></li><li class="l3"><a href="#other-access-controls">Other access controls</a></li><li class="l2"><a href="#repository-permissions">Repository permissions</a></li><li class="l3"><a href="#github-repository-permissions">GitHub repository permissions</a></li><li class="l2"><a href="#roles-rbac">Roles (RBAC)</a></li><li class="l2"><a href="#organizations-and-teams">Organizations and teams</a></li><li class="l2"><a href="#access-tokens">Access tokens</a></li><li class="l2"><a href="#creating-users">Creating users</a></li><li class="l2"><a href="#access-requests">Access requests</a></li><li class="l2"><a href="#accounts">Accounts</a></li><li class="l2"><a href="#scim-provisioning">SCIM provisioning</a></li><li class="l2"><a href="#audit-events">Audit events</a></li></ul>
     </aside>
   </div>
   <script src="/assets/docs.js" defer></script>
