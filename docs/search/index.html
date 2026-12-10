@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.13.1</b></p>
+      <p class="version">Version <b>v0.14.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/" aria-current="page">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -452,6 +452,21 @@ the page; it can be cancelled or deleted.</li>
 log). Only the creator and site admins see a job. Old jobs are removed after
 <code>searchJobs.retention</code>.</li>
 </ul>
+<h2 id="searching-from-the-terminal"><a class="anchor" href="#searching-from-the-terminal" aria-hidden="true">#</a>Searching from the terminal</h2>
+<p>Set <code>SOURCEGULL_ENDPOINT</code> to the instance URL. For private repositories, set
+<code>SOURCEGULL_ACCESS_TOKEN</code> to a <a href="/docs/permissions/#access-tokens">personal access token</a>.
+Instances with public access also accept anonymous searches.</p>
+<div class="codeblock"><div class="codebar"><span>sh</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code>gull<span class="w"> </span>search<span class="w"> </span><span class="s1">&#39;lang:rust &quot;connection refused&quot;&#39;</span>
+gull<span class="w"> </span>search<span class="w"> </span>--jsonl<span class="w"> </span><span class="s1">&#39;type:symbol lang:go NewClient&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>symbols.jsonl
+</code></pre></div>
+<p>Pass the whole query as one argument. Use <code>--</code> before a query beginning with a dash.
+Matches stream to stdout. Content matches show <code>repository/path:line: text</code> with
+one-based line numbers. JSONL writes one streaming API match object per line, including
+the revision and match details supplied by the server.</p>
+<p>A complete search exits with status 0, including when there are no matches. Alerts, result
+limits, timeouts, unavailable repositories and interrupted streams exit with a nonzero
+status. Diagnostics go to stderr, so any matches already written remain usable. The usual
+exclusion of archives and forks from the query scope is informational.</p>
 <h2 id="apis"><a class="anchor" href="#apis" aria-hidden="true">#</a>APIs</h2>
 <ul>
 <li><code>GET /.api/search/stream?q=&lt;query&gt;</code> streams results as server-sent events (matches,
@@ -470,7 +485,7 @@ in <code>[archived]</code>, and left-out ones are reported in a note.</li>
       <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/permissions/"><span>Previous</span><b>Permissions and sign-in</b></a><a class="next" href="/docs/code-navigation/"><span>Next</span><b>Code navigation</b></a></nav>
     </main>
     <aside class="toc">
-      <p>On this page</p><ul><li class="l2"><a href="#patterns">Patterns</a></li><li class="l3"><a href="#structural-patterns">Structural patterns</a></li><li class="l2"><a href="#filters">Filters</a></li><li class="l3"><a href="#repositories">Repositories</a></li><li class="l3"><a href="#archived-repositories">Archived repositories</a></li><li class="l3"><a href="#searching-all-branches">Searching all branches</a></li><li class="l3"><a href="#files-and-content">Files and content</a></li><li class="l3"><a href="#result-type-and-output">Result type and output</a></li><li class="l3"><a href="#commit-and-diff-filters">Commit and diff filters</a></li><li class="l2"><a href="#boolean-operators-and-grouping">Boolean operators and grouping</a></li><li class="l2"><a href="#quoting">Quoting</a></li><li class="l2"><a href="#ranking">Ranking</a></li><li class="l2"><a href="#search-contexts">Search contexts</a></li><li class="l2"><a href="#saved-searches">Saved searches</a></li><li class="l2"><a href="#search-jobs">Search jobs</a></li><li class="l2"><a href="#apis">APIs</a></li></ul>
+      <p>On this page</p><ul><li class="l2"><a href="#patterns">Patterns</a></li><li class="l3"><a href="#structural-patterns">Structural patterns</a></li><li class="l2"><a href="#filters">Filters</a></li><li class="l3"><a href="#repositories">Repositories</a></li><li class="l3"><a href="#archived-repositories">Archived repositories</a></li><li class="l3"><a href="#searching-all-branches">Searching all branches</a></li><li class="l3"><a href="#files-and-content">Files and content</a></li><li class="l3"><a href="#result-type-and-output">Result type and output</a></li><li class="l3"><a href="#commit-and-diff-filters">Commit and diff filters</a></li><li class="l2"><a href="#boolean-operators-and-grouping">Boolean operators and grouping</a></li><li class="l2"><a href="#quoting">Quoting</a></li><li class="l2"><a href="#ranking">Ranking</a></li><li class="l2"><a href="#search-contexts">Search contexts</a></li><li class="l2"><a href="#saved-searches">Saved searches</a></li><li class="l2"><a href="#search-jobs">Search jobs</a></li><li class="l2"><a href="#searching-from-the-terminal">Searching from the terminal</a></li><li class="l2"><a href="#apis">APIs</a></li></ul>
     </aside>
   </div>
   <script src="/assets/docs.js" defer></script>
