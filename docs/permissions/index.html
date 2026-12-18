@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.14.0</b></p>
+      <p class="version">Version <b>v0.14.1</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/" aria-current="page">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -173,6 +173,9 @@ instance-wide under Admin → Applications) with the redirect URI
 and <code>read_api</code>.</li>
 <li>Copy its Application ID and Secret into <code>clientID</code> and <code>clientSecret</code>.</li>
 </ol>
+<p>If GitLab uses a private CA, install its CA certificate in the system trust store of every
+Sourcegull web container. OAuth sign-in uses the system and bundled roots. The <code>certificate</code>
+field on a GitLab connection applies only to that connection.</p>
 <p><code>allowSignup</code> creates a Sourcegull account on first sign-in; without it, GitLab users can only sign
 in to an existing account with the same verified email (see <a href="#linking-by-email">linking by
 email</a>). <code>allowGroups</code> admits only members of those groups. Signing in with
