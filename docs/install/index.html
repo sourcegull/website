@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.15.0</b></p>
+      <p class="version">Version <b>v0.16.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -165,7 +165,7 @@ of the extra files above. To add repo nodes, copy the <code>repo-0</code> servic
 <code>oci://ghcr.io/sourcegull/charts/sourcegull</code> (Helm 3.8 or later), deploys <code>web</code>, the repo
 nodes as a StatefulSet, <code>worker</code>, the blob store, optional executors (Kubernetes runtime: one
 Job per auto-indexing job, one per bulk change step), a migration hook and optional monitoring
-objects. It runs <code>ghcr.io/sourcegull/sourcegull</code> at the chart's <code>appVersion</code> (<code>0.15.0</code>); set
+objects. It runs <code>ghcr.io/sourcegull/sourcegull</code> at the chart's <code>appVersion</code> (<code>0.16.0</code>); set
 <code>image.registry</code> and <code>image.repository</code> for a mirror or an <a href="#building-from-source">image of your own</a>.
 With no other values the chart runs the bundled database and generates the encryption keys,
 which is enough to evaluate Sourcegull. The size presets come with the chart:</p>
@@ -308,22 +308,24 @@ doesn't show (listed under the form) stay as they are.</p>
 <code>[&quot;groups/acme/projects?include_subgroups=true&quot;]</code>, replacing <code>acme</code> with the group ID or
 URL-encoded path. An explicit <code>projects</code> list alone selects only the named projects.
 Use <a href="/docs/configuration/#managing-gitlab-repositories-through-graphql">the admin API</a> to add
-individual projects or exclude exceptions.</p>
+or remove groups and individual projects, inspect the selection and manage exclusions.</p>
 <p>On self-managed GitLab, set <code>&quot;systemHook&quot;: true</code> in the connection JSON and generate a
 webhook secret on the connection page. In GitLab's <strong>Admin → System hooks</strong>, add the
 connection's webhook URL and enter the generated secret as the secret token. A project
 webhook registered by <code>webhooks.autoRegister</code> cannot discover a new project.</p>
-<p>When GitLab reports a project creation, rename, transfer or deletion, Sourcegull requests
-a full listing of the connection. Multiple events can share a listing. An event received
-during a listing can trigger a follow-up. A project that stays in scope keeps its
-Sourcegull ID across renames and transfers. A project that leaves the selection is
-unlinked after a successful full listing. It remains available through any other
-connection that still lists it.</p>
+<p>When GitLab reports a project or group creation, rename or deletion, or a project
+transfer, Sourcegull requests a full listing of the connection. Multiple events can
+share a listing. An event received during a listing can trigger a follow-up. A project
+that stays in scope keeps its Sourcegull ID across renames and transfers. A project
+that leaves the selection is unlinked after a successful full listing. It remains
+available through any other connection that still lists it.</p>
 <p>Scheduled listings also run without hooks, including on GitLab.com. The default
 <code>repoListUpdateInterval</code> is one minute. After an hour the next scheduled listing is full,
 so it can catch missed events. A listing error prevents removal. If an explicitly selected
 project returns 404, check the token's access and correct or remove stale entries in
-<code>projects</code>. Numeric GitLab project IDs keep working across path changes.</p>
+<code>projects</code>. Numeric GitLab project and group IDs keep working across path changes. If a selected
+group is deleted or its configured path stops resolving, remove or update that group
+to let the full listing complete.</p>
 <h3 id="github-app-authentication"><a class="anchor" href="#github-app-authentication" aria-hidden="true">#</a>GitHub App authentication</h3>
 <p>Instead of <code>token</code>, a connection can authenticate as a GitHub App installation (set exactly one
 of <code>token</code> and <code>githubApp</code>). Installation tokens are not tied to a user account, have their own,

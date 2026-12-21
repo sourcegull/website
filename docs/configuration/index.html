@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.15.0</b></p>
+      <p class="version">Version <b>v0.16.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/" aria-current="page">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -545,6 +545,71 @@ Repeating a request that leaves the configuration unchanged returns <code>change
 A change requests a <a href="/docs/install/#keeping-the-gitlab-repository-list-current">full listing</a>.
 GitLab resolves projects during that sync. Check <code>warnings</code> and the connection's
 <code>lastSyncError</code> or <code>syncJobs</code> before assuming the requested projects are available.</p>
+<h3 id="reading-the-configured-selection"><a class="anchor" href="#reading-the-configured-selection" aria-hidden="true">#</a>Reading the configured selection</h3>
+<p>Use <code>repositorySelection</code> to see which rules are configured, even before the first sync.
+The <code>repositories</code> field here lists only explicit project paths and IDs. Use the
+top-level <code>repositories</code> query above to see the repositories a sync actually found.</p>
+<div class="codeblock"><div class="codebar"><span>graphql</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="k">query</span><span class="w"> </span><span class="nf">Selection</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">node</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="nc">ExternalService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">repositorySelection</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">repositories</span>
+<span class="w">        </span><span class="n">groups</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="n">includeSubgroups</span><span class="w"> </span><span class="n">includeArchived</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="n">exclusions</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">repositories</span><span class="w"> </span><span class="n">patterns</span><span class="w"> </span><span class="n">emptyRepos</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="n">otherQueries</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>otherQueries</code> includes membership queries and custom filters. The selection is
+<code>null</code> for connections to other code hosts.</p>
+<h3 id="adding-and-removing-gitlab-groups"><a class="anchor" href="#adding-and-removing-gitlab-groups" aria-hidden="true">#</a>Adding and removing GitLab groups</h3>
+<p>Pass full group paths without the host or URL encoding, or numeric group IDs as
+strings. Use the same form to remove a group. Prefer IDs for groups that may move
+or change their path. Run each mutation separately with the connection ID as <code>$id</code>.</p>
+<div class="codeblock"><div class="codebar"><span>graphql</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="k">mutation</span><span class="w"> </span><span class="nf">AddGroups</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">addGroupsToExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">externalService</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">,</span><span class="w"> </span><span class="n">groups</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;acme/platform&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;12345&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="n">includeSubgroups</span><span class="p">:</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">includeArchived</span><span class="p">:</span><span class="w"> </span><span class="nb">false</span>
+<span class="w">  </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">mutation</span><span class="w"> </span><span class="nf">RemoveGroups</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">removeGroupsFromExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">externalService</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">,</span><span class="w"> </span><span class="n">groups</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;acme/platform&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;12345&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>New groups include subgroups by default. They include archived projects unless all
+existing standard group queries skip them. To change either setting for an existing
+group, add it again with the desired option. Omitted options keep their existing
+values. A group with custom query filters must be edited in the connection
+configuration to preserve those filters.</p>
+<p>Removing a group stops discovery through that group. Projects selected explicitly,
+through another group or by another query stay selected. No group or project is
+deleted in GitLab. Changes request a full sync and retries return <code>changed: false</code>.</p>
+<h3 id="managing-exclusions-independently"><a class="anchor" href="#managing-exclusions-independently" aria-hidden="true">#</a>Managing exclusions independently</h3>
+<p>Use these mutations to skip or restore projects without changing group queries or
+explicit project entries. Supply any combination of project paths or IDs, regular
+expressions against full paths, and <code>emptyRepos: true</code>. Each criterion matches
+independently. To remove a pattern, pass the exact same expression.</p>
+<div class="codeblock"><div class="codebar"><span>graphql</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="k">mutation</span><span class="w"> </span><span class="nf">Exclude</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">addExclusionsToExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">externalService</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">,</span><span class="w"> </span><span class="n">repositories</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;acme/demo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;6789&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="n">patterns</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;^acme/archive/&quot;</span><span class="p">],</span><span class="w"> </span><span class="n">emptyRepos</span><span class="p">:</span><span class="w"> </span><span class="nb">true</span>
+<span class="w">  </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">mutation</span><span class="w"> </span><span class="nf">Restore</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">removeExclusionsFromExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">externalService</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">,</span><span class="w"> </span><span class="n">repositories</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;acme/demo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;6789&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="n">patterns</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s">&quot;^acme/archive/&quot;</span><span class="p">],</span><span class="w"> </span><span class="n">emptyRepos</span><span class="p">:</span><span class="w"> </span><span class="nb">true</span>
+<span class="w">  </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Removing an exclusion restores a project only if a selection still includes it and
+no other exclusion matches. An invalid entry rejects the whole batch.</p>
 <h2 id="encryption-keys"><a class="anchor" href="#encryption-keys" aria-hidden="true">#</a>Encryption keys</h2>
 <p>Secrets in the database (code host tokens, OAuth credentials, executor secrets, webhook secrets
 and URLs, watch webhook URLs) are encrypted with data keys, which are in turn wrapped
@@ -850,7 +915,7 @@ CI or auto-indexing can upload again.</p>
       <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/install/"><span>Previous</span><b>Install</b></a><a class="next" href="/docs/permissions/"><span>Next</span><b>Permissions and sign-in</b></a></nav>
     </main>
     <aside class="toc">
-      <p>On this page</p><ul><li class="l2"><a href="#environment-variables">Environment variables</a></li><li class="l3"><a href="#server-sourcegull-run-sourcegull-supervise">Server (sourcegull run, sourcegull supervise)</a></li><li class="l3"><a href="#repo-nodes">Repo nodes</a></li><li class="l3"><a href="#blob-storage-s3">Blob storage (S3)</a></li><li class="l3"><a href="#executors-sourcegull-executor">Executors (sourcegull executor)</a></li><li class="l3"><a href="#command-line-client-gull">Command-line client (gull)</a></li><li class="l2"><a href="#site-configuration">Site configuration</a></li><li class="l2"><a href="#settings-and-the-settings-cascade">Settings and the settings cascade</a></li><li class="l2"><a href="#changing-settings-with-an-agent">Changing settings with an agent</a></li><li class="l2"><a href="#managing-gitlab-repositories-through-graphql">Managing GitLab repositories through GraphQL</a></li><li class="l2"><a href="#encryption-keys">Encryption keys</a></li><li class="l3"><a href="#keys-in-the-environment">Keys in the environment</a></li><li class="l2"><a href="#database-connections">Database connections</a></li><li class="l3"><a href="#replicated-databases">Replicated databases</a></li><li class="l2"><a href="#database-migrations">Database migrations</a></li><li class="l2"><a href="#configuration-as-code">Configuration as code</a></li><li class="l3"><a href="#secret-references">Secret references</a></li><li class="l3"><a href="#resources-file">Resources file</a></li><li class="l3"><a href="#global-settings-file">Global settings file</a></li><li class="l3"><a href="#deploying-the-files">Deploying the files</a></li><li class="l3"><a href="#backups">Backups</a></li></ul>
+      <p>On this page</p><ul><li class="l2"><a href="#environment-variables">Environment variables</a></li><li class="l3"><a href="#server-sourcegull-run-sourcegull-supervise">Server (sourcegull run, sourcegull supervise)</a></li><li class="l3"><a href="#repo-nodes">Repo nodes</a></li><li class="l3"><a href="#blob-storage-s3">Blob storage (S3)</a></li><li class="l3"><a href="#executors-sourcegull-executor">Executors (sourcegull executor)</a></li><li class="l3"><a href="#command-line-client-gull">Command-line client (gull)</a></li><li class="l2"><a href="#site-configuration">Site configuration</a></li><li class="l2"><a href="#settings-and-the-settings-cascade">Settings and the settings cascade</a></li><li class="l2"><a href="#changing-settings-with-an-agent">Changing settings with an agent</a></li><li class="l2"><a href="#managing-gitlab-repositories-through-graphql">Managing GitLab repositories through GraphQL</a></li><li class="l3"><a href="#reading-the-configured-selection">Reading the configured selection</a></li><li class="l3"><a href="#adding-and-removing-gitlab-groups">Adding and removing GitLab groups</a></li><li class="l3"><a href="#managing-exclusions-independently">Managing exclusions independently</a></li><li class="l2"><a href="#encryption-keys">Encryption keys</a></li><li class="l3"><a href="#keys-in-the-environment">Keys in the environment</a></li><li class="l2"><a href="#database-connections">Database connections</a></li><li class="l3"><a href="#replicated-databases">Replicated databases</a></li><li class="l2"><a href="#database-migrations">Database migrations</a></li><li class="l2"><a href="#configuration-as-code">Configuration as code</a></li><li class="l3"><a href="#secret-references">Secret references</a></li><li class="l3"><a href="#resources-file">Resources file</a></li><li class="l3"><a href="#global-settings-file">Global settings file</a></li><li class="l3"><a href="#deploying-the-files">Deploying the files</a></li><li class="l3"><a href="#backups">Backups</a></li></ul>
     </aside>
   </div>
   <script src="/assets/docs.js" defer></script>
