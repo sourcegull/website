@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.14.1</b></p>
+      <p class="version">Version <b>v0.15.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/" aria-current="page">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -497,6 +497,54 @@ api<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</spa
 </code></pre></div>
 <p>The schema can be introspected, and the site configuration's JSON Schema is at
 <code>/.api/site-config-schema</code>. Revoke the token when the work is done.</p>
+<h2 id="managing-gitlab-repositories-through-graphql"><a class="anchor" href="#managing-gitlab-repositories-through-graphql" aria-hidden="true">#</a>Managing GitLab repositories through GraphQL</h2>
+<p>Send requests to <code>/.api/graphql</code> with a site administrator's
+<a href="/docs/permissions/#access-tokens">access token</a>. To find the connection ID, set
+<code>SOURCEGULL_ADMIN_TOKEN</code> in your shell and run the following against your instance.</p>
+<div class="codeblock"><div class="codebar"><span>sh</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code>curl<span class="w"> </span>-sS<span class="w"> </span>https://sourcegull.example.com/.api/graphql<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: token </span><span class="nv">$SOURCEGULL_ADMIN_TOKEN</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;query&quot;:&quot;{ externalServices(first: 100) { nodes { id kind displayName managedBy lastSyncError } pageInfo { hasNextPage endCursor } } }&quot;}&#39;</span>
+</code></pre></div>
+<p>Choose the <code>GITLAB</code> connection. If <code>managedBy</code> is set, edit its
+<a href="#resources-file">resources file</a> instead. To list repositories with a text search index,
+use the connection ID as <code>$id</code>. Pass <code>pageInfo.endCursor</code> as <code>$after</code> for the next page
+while <code>hasNextPage</code> is true. Omit both index filters to include repositories still
+waiting to be cloned or indexed.</p>
+<div class="codeblock"><div class="codebar"><span>graphql</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="k">query</span><span class="w"> </span><span class="nf">Indexed</span><span class="p">(</span><span class="nv">$id</span><span class="p">:</span><span class="w"> </span><span class="nb">ID</span><span class="p">!,</span><span class="w"> </span><span class="nv">$after</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">repositories</span><span class="p">(</span><span class="n">externalService</span><span class="p">:</span><span class="w"> </span><span class="nv">$id</span><span class="p">,</span><span class="w"> </span><span class="n">indexed</span><span class="p">:</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">notIndexed</span><span class="p">:</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">after</span><span class="p">:</span><span class="w"> </span><span class="nv">$after</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">nodes</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">pageInfo</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">hasNextPage</span><span class="w"> </span><span class="n">endCursor</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The following operations accept the same variables. Run one operation at a time.</p>
+<div class="codeblock"><div class="codebar"><span>graphql</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="k">mutation</span><span class="w"> </span><span class="nf">Add</span><span class="p">(</span><span class="nv">$input</span><span class="p">:</span><span class="w"> </span><span class="nc">ExternalServiceRepositoriesInput</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">addRepositoriesToExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nv">$input</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">mutation</span><span class="w"> </span><span class="nf">Remove</span><span class="p">(</span><span class="nv">$input</span><span class="p">:</span><span class="w"> </span><span class="nc">ExternalServiceRepositoriesInput</span><span class="p">!)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">removeRepositoriesFromExternalService</span><span class="p">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nv">$input</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">changed</span><span class="w"> </span><span class="n">warnings</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="codeblock"><div class="codebar"><span>json</span><button class="copy" type="button" aria-label="Copy">Copy</button></div><pre class="hl"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;input&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;externalService&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;connection ID&gt;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;repositories&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;platform/api&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;12345&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Use GitLab paths without the host or numeric GitLab project IDs as strings. Paths and IDs
+are separate entries. Use the same form to undo a change. Adding a project puts it in
+<code>projects</code> and clears matching exact exclusions. Removing one deletes the matching entry
+and, when a discovery query is active, adds an exclusion so the query cannot bring it back.
+Adding a path that matches an exclusion pattern rejects the batch. Other exclusions,
+including empty-project rules, still apply at sync time. Removing a repository from a
+connection leaves the GitLab project intact.</p>
+<p>Each batch updates one connection atomically. An invalid entry rejects the batch.
+Repeating a request that leaves the configuration unchanged returns <code>changed: false</code>.
+A change requests a <a href="/docs/install/#keeping-the-gitlab-repository-list-current">full listing</a>.
+GitLab resolves projects during that sync. Check <code>warnings</code> and the connection's
+<code>lastSyncError</code> or <code>syncJobs</code> before assuming the requested projects are available.</p>
 <h2 id="encryption-keys"><a class="anchor" href="#encryption-keys" aria-hidden="true">#</a>Encryption keys</h2>
 <p>Secrets in the database (code host tokens, OAuth credentials, executor secrets, webhook secrets
 and URLs, watch webhook URLs) are encrypted with data keys, which are in turn wrapped
@@ -802,7 +850,7 @@ CI or auto-indexing can upload again.</p>
       <nav class="pager" aria-label="Pages"><a class="prev" href="/docs/install/"><span>Previous</span><b>Install</b></a><a class="next" href="/docs/permissions/"><span>Next</span><b>Permissions and sign-in</b></a></nav>
     </main>
     <aside class="toc">
-      <p>On this page</p><ul><li class="l2"><a href="#environment-variables">Environment variables</a></li><li class="l3"><a href="#server-sourcegull-run-sourcegull-supervise">Server (sourcegull run, sourcegull supervise)</a></li><li class="l3"><a href="#repo-nodes">Repo nodes</a></li><li class="l3"><a href="#blob-storage-s3">Blob storage (S3)</a></li><li class="l3"><a href="#executors-sourcegull-executor">Executors (sourcegull executor)</a></li><li class="l3"><a href="#command-line-client-gull">Command-line client (gull)</a></li><li class="l2"><a href="#site-configuration">Site configuration</a></li><li class="l2"><a href="#settings-and-the-settings-cascade">Settings and the settings cascade</a></li><li class="l2"><a href="#changing-settings-with-an-agent">Changing settings with an agent</a></li><li class="l2"><a href="#encryption-keys">Encryption keys</a></li><li class="l3"><a href="#keys-in-the-environment">Keys in the environment</a></li><li class="l2"><a href="#database-connections">Database connections</a></li><li class="l3"><a href="#replicated-databases">Replicated databases</a></li><li class="l2"><a href="#database-migrations">Database migrations</a></li><li class="l2"><a href="#configuration-as-code">Configuration as code</a></li><li class="l3"><a href="#secret-references">Secret references</a></li><li class="l3"><a href="#resources-file">Resources file</a></li><li class="l3"><a href="#global-settings-file">Global settings file</a></li><li class="l3"><a href="#deploying-the-files">Deploying the files</a></li><li class="l3"><a href="#backups">Backups</a></li></ul>
+      <p>On this page</p><ul><li class="l2"><a href="#environment-variables">Environment variables</a></li><li class="l3"><a href="#server-sourcegull-run-sourcegull-supervise">Server (sourcegull run, sourcegull supervise)</a></li><li class="l3"><a href="#repo-nodes">Repo nodes</a></li><li class="l3"><a href="#blob-storage-s3">Blob storage (S3)</a></li><li class="l3"><a href="#executors-sourcegull-executor">Executors (sourcegull executor)</a></li><li class="l3"><a href="#command-line-client-gull">Command-line client (gull)</a></li><li class="l2"><a href="#site-configuration">Site configuration</a></li><li class="l2"><a href="#settings-and-the-settings-cascade">Settings and the settings cascade</a></li><li class="l2"><a href="#changing-settings-with-an-agent">Changing settings with an agent</a></li><li class="l2"><a href="#managing-gitlab-repositories-through-graphql">Managing GitLab repositories through GraphQL</a></li><li class="l2"><a href="#encryption-keys">Encryption keys</a></li><li class="l3"><a href="#keys-in-the-environment">Keys in the environment</a></li><li class="l2"><a href="#database-connections">Database connections</a></li><li class="l3"><a href="#replicated-databases">Replicated databases</a></li><li class="l2"><a href="#database-migrations">Database migrations</a></li><li class="l2"><a href="#configuration-as-code">Configuration as code</a></li><li class="l3"><a href="#secret-references">Secret references</a></li><li class="l3"><a href="#resources-file">Resources file</a></li><li class="l3"><a href="#global-settings-file">Global settings file</a></li><li class="l3"><a href="#deploying-the-files">Deploying the files</a></li><li class="l3"><a href="#backups">Backups</a></li></ul>
     </aside>
   </div>
   <script src="/assets/docs.js" defer></script>

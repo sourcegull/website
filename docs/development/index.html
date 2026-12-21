@@ -28,7 +28,7 @@
   </header>
   <div class="docs-layout">
     <aside class="sidebar">
-      <p class="version">Version <b>v0.14.1</b></p>
+      <p class="version">Version <b>v0.15.0</b></p>
       <div class="navgroup"><p>Get started</p><ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/permissions/">Permissions and sign-in</a></li></ul></div><div class="navgroup"><p>Use</p><ul><li><a href="/docs/search/">Search</a></li><li><a href="/docs/code-navigation/">Code navigation</a></li><li><a href="/docs/mcp/">AI agents (MCP)</a></li><li><a href="/docs/bulk-changes/">Bulk changes</a></li><li><a href="/docs/features/">Other features</a></li></ul></div><div class="navgroup"><p>Operate</p><ul><li><a href="/docs/upgrade-compose/">Upgrade (Docker Compose)</a></li><li><a href="/docs/helm/">Helm chart</a></li><li><a href="/docs/helm-sizing/">Sizing</a></li><li><a href="/docs/observability/">Monitoring</a></li><li><a href="/docs/observability/dashboards/">Dashboards</a></li><li><a href="/docs/observability/alerts/">Alerts</a></li></ul></div><div class="navgroup"><p>Contribute</p><ul><li><a href="/docs/architecture/">Architecture</a></li><li><a href="/docs/development/" aria-current="page">Development</a></li><li><a href="/docs/roadmap/">Roadmap</a></li></ul></div>
     </aside>
     <main class="doc">
@@ -42,7 +42,7 @@ scripts/dev<span class="w"> </span>logs<span class="w"> </span>sourcegull<span c
 open<span class="w"> </span>http://localhost:5173<span class="w">    </span><span class="c1"># UI with hot reload; API and embedded UI on :7080, metrics on :6060</span>
 </code></pre></div>
 <p><code>compose.yaml</code> at the repository root is the development setup (the Compose files for installs
-are in <a href="https://github.com/sourcegull/sourcegull/blob/v0.14.1/deploy/docker/compose.yaml" rel="noopener"><code>deploy/docker/</code></a>). The <code>sourcegull</code> service runs
+are in <a href="https://github.com/sourcegull/sourcegull/blob/v0.15.0/deploy/docker/compose.yaml" rel="noopener"><code>deploy/docker/</code></a>). The <code>sourcegull</code> service runs
 <code>cargo build -p sourcegull</code> and then <code>sourcegull supervise</code> (encryption keys, migrations, all roles)
 against the <code>postgres</code> service. The <code>ui</code> service builds the query parser WASM and runs
 <code>vite dev</code>, which proxies <code>/.api</code> to <code>sourcegull</code>. After changing Rust code,
@@ -140,7 +140,7 @@ from the binary the <code>sourcegull</code> service builds, with jobs as contain
 <td>build the production image and run it on :7081 (database <code>sourcegull_app</code>)</td>
 </tr>
 <tr>
-<td><code>scripts/dev gitlab up|down|seed|logs|test</code></td>
+<td><code>scripts/dev gitlab up|down|seed|logs|test|repositories</code></td>
 <td>the <a href="#development-gitlab">development GitLab</a></td>
 </tr>
 <tr>
@@ -214,6 +214,12 @@ GitLab, or to check that the mock still matches GitLab, <code>scripts/dev gitlab
 (Compose profile <code>gitlab</code>, about 3 GB of memory, 3–5 minutes on the first start) and seeds it
 with <code>deploy/docker/dev/gitlab-seed.rb</code>. Seeding is idempotent and runs again with
 <code>scripts/dev gitlab seed</code>. <code>scripts/dev gitlab down</code> stops it; its data is kept.</p>
+<p><strong>Existing GitLab volumes:</strong> Check the <a href="https://docs.gitlab.com/update/upgrade_paths/" rel="noopener">required upgrade stops</a>
+before starting a newer image. For data from 19.4, back it up and run
+<code>SOURCEGULL_DEV_GITLAB_TAG=19.5.11-ce.0 scripts/dev gitlab up</code> first. Wait for the
+<a href="https://docs.gitlab.com/update/background_migrations/" rel="noopener">background migrations</a> to finish
+before running <code>scripts/dev gitlab up</code> with the default 19.7 image. Fresh volumes can
+start directly on 19.7.</p>
 <ul>
 <li>URL <code>http://gitlab.localhost:8929</code> from the browser and the containers. Tools on the host
 need <code>127.0.0.1 gitlab.localhost</code> in <code>/etc/hosts</code>: GitLab's links (pagination, clone URLs)
@@ -234,6 +240,11 @@ use that name. Root password <code>Xq7v-Lm2k-Pz9w</code>.</li>
 <p><code>scripts/dev gitlab test</code> runs the live tests (<code>crates/codehost-gitlab/tests/live.rs</code>) against
 it. They do nothing unless <code>SOURCEGULL_TEST_GITLAB_URL</code> is set. These are fixed development
 credentials; never expose this GitLab outside your machine.</p>
+<p>After seeding, run <code>scripts/dev gitlab repositories</code> to test the admin API, indexing,
+project creation, rename, transfer, deletion and recovery after a missed system hook.
+It starts a temporary Sourcegull instance, creates a subgroup under <code>acme</code> and registers
+a system hook. It removes the hook, subgroup and test database on exit. Run this
+separately from <code>scripts/dev gitlab test</code>, which expects the original seeded projects.</p>
 <h3 id="vs-code"><a class="anchor" href="#vs-code" aria-hidden="true">#</a>VS Code</h3>
 <p>&quot;Dev Containers: Reopen in Container&quot; opens the checkout in the <code>dev</code> service
 (<code>.devcontainer/</code>), with rust-analyzer and the Svelte extension, and the dev Postgres next to it.</p>
